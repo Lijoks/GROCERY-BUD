@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>LocalTasker — Grocery Bud To‑Do</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: system-ui, 'Segoe UI', 'Inter', -apple-system, BlinkMacSystemFont, 'Roboto', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(145deg, #f6f9fc 0%, #eef2f5 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 1.5rem;
+        }
+
+        .grocery-container {
+            max-width: 620px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.96);
+            border-radius: 2rem;
+            box-shadow: 0 20px 35px -12px rgba(0, 0, 0, 0.2), 0 1px 3px rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+        }
+
+        .grocery-header {
+            background: #ffffff;
+            padding: 1.5rem 2rem 0.75rem 2rem;
+            border-bottom: 1px solid #e9edf2;
+        }
+
+        .grocery-header h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            letter-spacing: -0.3px;
+            background: linear-gradient(135deg, #2b5e3b, #1e7b3e);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            display: inline-block;
+        }
+
+        .add-section {
+            padding: 1.2rem 2rem 1rem 2rem;
+            background: #ffffff;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .task-input {
+            flex: 1;
+            padding: 0.9rem 1.2rem;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 2rem;
+            font-size: 1rem;
+            font-weight: 500;
+            background: #fefefe;
+            transition: all 0.2s;
+            outline: none;
+        }
+
+        .task-input:focus {
+            border-color: #2b9348;
+            box-shadow: 0 0 0 3px rgba(43, 147, 72, 0.2);
+        }
+
+        .add-btn {
+            background: #2b9348;
+            border: none;
+            padding: 0.9rem 1.8rem;
+            border-radius: 2.5rem;
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: white;
+            cursor: pointer;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .add-btn:hover {
+            background: #1f7a3b;
+            transform: scale(0.98);
+        }
+
+        .task-list-section {
+            padding: 0 2rem 1rem 2rem;
+            background: #ffffff;
+        }
+
+        .task-list {
+            list-style: none;
+            margin: 0.5rem 0 1rem 0;
+            max-height: 380px;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+
+        .task-list::-webkit-scrollbar {
+            width: 5px;
+        }
+
+        .task-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #ffffff;
+            margin: 0.7rem 0;
+            padding: 0.75rem 1rem;
+            border-radius: 1.8rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+            border: 1px solid #edf2f7;
+            transition: all 0.2s;
+        }
+
+        .task-item:hover {
+            background: #fafdff;
+            border-color: #cbdde9;
+        }
+
+        .task-info {
+            display: flex;
+            align-items: center;
+            gap: 0.9rem;
+            flex: 1;
+            cursor: pointer;
+        }
+
+        .custom-checkbox {
+            width: 1.4rem;
+            height: 1.4rem;
+            accent-color: #2b9348;
+            cursor: pointer;
+        }
+
+        .task-text {
+            font-size: 1.05rem;
+            font-weight: 500;
+            color: #1f2f3e;
+            word-break: break-word;
+            transition: 0.15s;
+        }
+
+        .task-text.completed {
+            text-decoration: line-through;
+            color: #8d9bb0;
+            font-weight: 450;
+        }
+
+        .delete-btn {
+            background: none;
+            border: none;
+            color: #e26d6d;
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            padding: 0.5rem 0.9rem;
+            border-radius: 2rem;
+            background: #fff5f5;
+            transition: 0.2s;
+        }
+
+        .delete-btn:hover {
+            background: #fee2e2;
+            color: #c52a2a;
+        }
+
+        .empty-message {
+            text-align: center;
+            padding: 2rem 1rem;
+            color: #96a7bc;
+            font-weight: 500;
+            background: #fafcff;
+            border-radius: 2rem;
+            margin-top: 0.8rem;
+        }
+
+        .action-footer {
+            padding: 0.6rem 2rem 1.8rem 2rem;
+            background: #ffffff;
+            border-top: 1px solid #ecf3f9;
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        .clear-completed {
+            background: #f1f5f9;
+            border: 1px solid #dee6ef;
+            padding: 0.6rem 1.6rem;
+            border-radius: 2rem;
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: #4a5b7a;
+            cursor: pointer;
+        }
+
+        .clear-completed:hover {
+            background: #ffefef;
+            border-color: #f4c2c2;
+            color: #b91c1c;
+        }
+
+        .stats {
+            font-size: 0.75rem;
+            color: #7c8ba0;
+            margin-top: 0.5rem;
+            text-align: right;
+        }
+
+        @media (max-width: 500px) {
+            .input-group {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .add-btn {
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/react@18.2.0/umd/react.development.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/react-dom@18.2.0/umd/react-dom.development.js"></script>
+
+    <script>
+        const { useState, useEffect } = React;
+
+        const loadTasks = () => {
+            const stored = localStorage.getItem('groceryBud_tasks');
+            if (stored) {
+                try {
+                    const parsed = JSON.parse(stored);
+                    if (Array.isArray(parsed)) return parsed;
+                } catch(e) { console.warn(e); }
+            }
+            return [];
+        };
+
+        const saveTasks = (tasks) => {
+            localStorage.setItem('groceryBud_tasks', JSON.stringify(tasks));
+        };
+
+        const App = () => {
+            const [tasks, setTasks] = useState(loadTasks);
+            const [inputValue, setInputValue] = useState('');
+
+            useEffect(() => {
+                saveTasks(tasks);
+            }, [tasks]);
+
+            const addTask = () => {
+                const trimmed = inputValue.trim();
+                if (trimmed === '') {
+                    alert('Please enter a grocery item 🛒');
+                    return;
+                }
+                const newTask = {
+                    id: Date.now().toString() + '-' + Math.random().toString(36).substring(2, 6),
+                    text: trimmed,
+                    completed: false,
+                };
+                setTasks(prev => [newTask, ...prev]);
+                setInputValue('');
+            };
+
+            const toggleComplete = (id) => {
+                setTasks(prev => prev.map(task => 
+                    task.id === id ? { ...task, completed: !task.completed } : task
+                ));
+            };
+
+            const deleteTask = (id, event) => {
+                if (event) event.stopPropagation();
+                setTasks(prev => prev.filter(task => task.id !== id));
+            };
+
+            const clearCompleted = () => {
+                setTasks(prev => prev.filter(task => !task.completed));
+            };
+
+            const handleKeyPress = (e) => {
+                if (e.key === 'Enter') addTask();
+            };
+
+            const totalTasks = tasks.length;
+            const completedCount = tasks.filter(t => t.completed).length;
+            const pendingCount = totalTasks - completedCount;
+
+            const renderTaskList = () => {
+                if (tasks.length === 0) {
+                    return React.createElement('div', { className: 'empty-message', key: 'empty' },
+                        '🧺 Your grocery list is empty.\nAdd some fresh items!'
+                    );
+                }
+                return [
+                    React.createElement('ul', { className: 'task-list', key: 'list' },
+                        tasks.map(task => 
+                            React.createElement('li', { className: 'task-item', key: task.id },
+                                React.createElement('div', { 
+                                    className: 'task-info', 
+                                    onClick: () => toggleComplete(task.id),
+                                    style: { cursor: 'pointer' }
+                                },
+                                    React.createElement('input', {
+                                        type: 'checkbox',
+                                        className: 'custom-checkbox',
+                                        checked: task.completed,
+                                        onChange: () => toggleComplete(task.id),
+                                        onClick: (e) => e.stopPropagation()
+                                    }),
+                                    React.createElement('span', { 
+                                        className: `task-text ${task.completed ? 'completed' : ''}` 
+                                    }, task.text)
+                                ),
+                                React.createElement('button', {
+                                    className: 'delete-btn',
+                                    onClick: (e) => deleteTask(task.id, e)
+                                }, '✕ Delete')
+                            )
+                        )
+                    ),
+                    React.createElement('div', { className: 'stats', key: 'stats' },
+                        `📋 ${pendingCount} pending  |  ✅ ${completedCount} completed`
+                    )
+                ];
+            };
+
+            const renderFooter = () => {
+                if (completedCount > 0) {
+                    return React.createElement('button', { 
+                        className: 'clear-completed', 
+                        onClick: clearCompleted 
+                    }, `🗑️ Clear Completed (${completedCount})`);
+                } else if (totalTasks > 0) {
+                    return React.createElement('button', { 
+                        className: 'clear-completed', 
+                        style: { opacity: 0.6, cursor: 'default' }, 
+                        disabled: true 
+                    }, '✅ No completed items');
+                } else {
+                    return React.createElement('button', { 
+                        className: 'clear-completed', 
+                        style: { opacity: 0.5 }, 
+                        disabled: true 
+                    }, 'List empty');
+                }
+            };
+
+            return React.createElement('div', { className: 'grocery-container' },
+                React.createElement('div', { className: 'grocery-header' },
+                    React.createElement('h1', {}, '🛒 Grocery Bud'),
+                ),
+                React.createElement('div', { className: 'add-section' },
+                    React.createElement('div', { className: 'input-group' },
+                        React.createElement('input', {
+                            type: 'text',
+                            className: 'task-input',
+                            placeholder: 'Add item (e.g., Bread, Eggs, Butter...)',
+                            value: inputValue,
+                            onChange: (e) => setInputValue(e.target.value),
+                            onKeyDown: handleKeyPress,
+                            autoFocus: true
+                        }),
+                        React.createElement('button', { className: 'add-btn', onClick: addTask }, '+ Add Item')
+                    )
+                ),
+                React.createElement('div', { className: 'task-list-section' }, renderTaskList()),
+                React.createElement('div', { className: 'action-footer' }, renderFooter()),
+            );
+        };
+
+        const rootElement = document.getElementById('root');
+        if (rootElement) {
+            const root = ReactDOM.createRoot(rootElement);
+            root.render(React.createElement(App));
+        }
+    </script>
+</body>
+</html>
